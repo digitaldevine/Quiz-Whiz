@@ -36,12 +36,10 @@ function SignIn() {
       const data = await response.json();
 
       if (data.success && data.token) {
+        localStorage.removeItem("token");
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
 
-        alert("Login Successful");
-
-        setIsLogin(false);
         navigate("/profile");
       } else {
         alert(data.message || "Login failed");
@@ -78,12 +76,10 @@ function SignIn() {
       const data = await response.json();
 
       if (data.success && data.token) {
+        localStorage.removeItem("token");
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
 
-        alert("Account Created Successfully");
-
-        setIsLogin(true);
         navigate("/profile");
       } else {
         alert(data.message || "Signup failed");

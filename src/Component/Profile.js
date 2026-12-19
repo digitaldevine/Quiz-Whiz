@@ -6,11 +6,16 @@ function Profile() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        // 1. If there is no token at all, go straight to /signin
+        if (!token) {
+            window.location.href = "/signin";
+            return;
+        }
 
         const fetchProfile = async () => {
             try {
-                const token = localStorage.getItem("token");
-
                 const res = await fetch(
                     "https://backend-7aq8.onrender.com/api/auth/profile",
                     {
@@ -21,12 +26,21 @@ function Profile() {
                     }
                 );
 
-                const data = await res.json();
-
-                if (data.success) {
-                    setUser(data.user);
+                // 2. If backend returns 401 (expired/invalid token), clear it & redirect
+                if (res.status === 401) {
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("user");
+                    window.location.href = "/signin";
+                    return;
                 }
 
+                const data = await res.json();
+
+                if (data.success && data.user) {
+                    setUser(data.user);
+                } else {
+                    setUser(null);
+                }
             } catch (err) {
                 console.log(err);
             } finally {
@@ -36,11 +50,8 @@ function Profile() {
 
         fetchProfile();
 
-        // 🔥 live update (leaderboard feel)
-        const interval = setInterval(fetchProfile, 3000);
-
-        return () => clearInterval(interval);
-
+        // Live update (leaderboard feel)
+        fetchProfile();
     }, []);
 
     const logout = () => {
@@ -60,7 +71,8 @@ function Profile() {
     if (!user) {
         return (
             <div className="loader">
-                No User Found
+                <p>No User Found</p>
+                <button onClick={logout}>Go to Sign In</button>
             </div>
         );
     }
